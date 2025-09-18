@@ -1,0 +1,172 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sight Word Flash Cards with Add Word</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+  }
+  .flashcards {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .card {
+    padding: 10px 15px;
+    background-color: #fffae6;
+    border: 2px solid #f4c542;
+    border-radius: 6px;
+    cursor: move;
+    user-select: none;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+  }
+  #sentence-area {
+    min-height: 50px;
+    border: 2px dashed #aaa;
+    padding: 10px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+  }
+  #saved-sentence {
+    margin-top: 10px;
+    font-weight: bold;
+    background: #e0f7fa;
+    padding: 10px;
+    border-radius: 6px;
+    min-height: 40px;
+  }
+  button {
+    background-color: #f4c542;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1em;
+    margin-right: 10px;
+  }
+  button:hover {
+    background-color: #e0b931;
+  }
+  input[type="text"] {
+    padding: 8px 12px;
+    font-size: 1em;
+    border: 2px solid #f4c542;
+    border-radius: 6px;
+    margin-right: 10px;
+    width: 150px;
+  }
+</style>
+</head>
+<body>
+
+
+<h2>Drag the sight words below into the sentence area to form sentences</h2>
+
+
+<div class="flashcards" id="flashcards">
+  <div class="card" draggable="true">I</div>
+  <div class="card" draggable="true">see</div>
+  <div class="card" draggable="true">a</div>
+  <div class="card" draggable="true">dog</div>
+  <div class="card" draggable="true">cat</div>
+  <div class="card" draggable="true">like</div>
+  <div class="card" draggable="true">the</div>
+  <div class="card" draggable="true">and</div>
+</div>
+
+
+<div style="margin-bottom: 15px;">
+  <input type="text" id="new-word-input" placeholder="Type a new word" />
+  <button onclick="addNewWord()">Add New Word</button>
+</div>
+
+
+<div id="sentence-area" ondragover="allowDrop(event)" ondrop="drop(event)"></div>
+
+
+<button onclick="saveSentence()">Save Sentence</button>
+<button onclick="clearSentence()">Clear Sentence</button>
+
+
+<div id="saved-sentence" aria-live="polite"></div>
+
+
+<script>
+  const flashcards = document.getElementById('flashcards');
+  const sentenceArea = document.getElementById('sentence-area');
+  const savedSentenceDiv = document.getElementById('saved-sentence');
+  const newWordInput = document.getElementById('new-word-input');
+
+
+  function allowDrop(ev) {
+    ev.preventDefault();
+  }
+
+
+  function drag(ev) {
+    ev.dataTransfer.setData("text", ev.target.innerText);
+  }
+
+
+  function drop(ev) {
+    ev.preventDefault();
+    const word = ev.dataTransfer.getData("text");
+    if (word) {
+      const newCard = document.createElement('div');
+      newCard.className = 'card';
+      newCard.textContent = word;
+      newCard.setAttribute('draggable', 'true');
+      newCard.addEventListener('dragstart', drag);
+      sentenceArea.appendChild(newCard);
+    }
+  }
+
+
+  flashcards.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('dragstart', drag);
+  });
+
+
+  function saveSentence() {
+    const words = Array.from(sentenceArea.children).map(card => card.textContent);
+    if(words.length === 0) {
+      savedSentenceDiv.textContent = "No words in the sentence yet.";
+    } else {
+      savedSentenceDiv.textContent = "Saved Sentence: " + words.join(' ');
+    }
+  }
+
+
+  function clearSentence() {
+    sentenceArea.innerHTML = '';
+    savedSentenceDiv.textContent = '';
+  }
+
+
+  function addNewWord() {
+    const newWord = newWordInput.value.trim();
+    if(newWord === '') {
+      alert('Please enter a word.');
+      return;
+    }
+    // Create new flashcard
+    const newCard = document.createElement('div');
+    newCard.className = 'card';
+    newCard.textContent = newWord;
+    newCard.setAttribute('draggable', 'true');
+    newCard.addEventListener('dragstart', drag);
+    flashcards.appendChild(newCard);
+    newWordInput.value = '';
+    newWordInput.focus();
+  }
+</script>
+
+
+</body>
+</html>
